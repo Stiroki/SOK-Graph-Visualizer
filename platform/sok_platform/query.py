@@ -72,3 +72,22 @@ def compare(node_value, comparator:str, value) -> bool:
     elif comparator == "<=":
         return node_value <= value
     return False
+
+def filter_graph(graph: Graph, query: str) -> Graph:
+    conditions = parse_filter(query)
+    matching_ids=[]
+
+    for node in graph.nodes.values():
+        passed=True
+        for attribute, comparator, raw_value in conditions:
+            if attribute not in node.attributes:
+                passed=False
+                break
+            node_value=node.attributes[attribute]
+            value=convert_value(raw_value, type(node_value))
+            if not compare(node_value, comparator, value):
+                passed=False
+                break
+        if passed:
+            matching_ids.append(node.id)
+    return graph.create_subgraph(matching_ids)
