@@ -40,3 +40,35 @@ def parse_filter(query: str) -> List[Tuple[str, str, str]]:
     for part in query.split("&&"):
         conditions.append(parse_condition(part))
     return conditions
+
+def convert_value(raw_value:str, target_type:type):
+    try:
+        if target_type == int:
+            if "." in raw_value:
+                return float(raw_value)
+            return int(raw_value)
+        elif target_type == float:
+            return float(raw_value)
+        elif target_type == date:
+            return date.fromisoformat(raw_value)
+        else:
+            return raw_value
+    except ValueError:
+        raise FilterError(
+            "Vrednost '" + raw_value + "' nije odgovarajućeg tipa, " + "očekivan je tip " + target_type.__name__ + "."
+        )
+
+def compare(node_value, comparator:str, value) -> bool:
+    if comparator == "==":
+        return node_value == value
+    elif comparator == "!=":
+        return node_value != value
+    elif comparator == ">":
+        return node_value > value
+    elif comparator == ">=":
+        return node_value >= value
+    elif comparator == "<":
+        return node_value < value
+    elif comparator == "<=":
+        return node_value <= value
+    return False
