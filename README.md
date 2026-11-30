@@ -9,3 +9,4 @@ Platforma za vizualizaciju grafa sa podrškom za plugin-ove.
 # Instalacija i pokretanje testova iz terminala
 
 - install.sh ili install.bat
+- python -m unittest discover -s tests -p "test_*.py" -v

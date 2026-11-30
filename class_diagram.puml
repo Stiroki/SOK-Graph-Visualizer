@@ -1,0 +1,106 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "sok_api" <<Frame>> {
+    class Node {
+        + id: str
+        + attributes: Dict[str, Union[int, str, float, date]]
+        + set_attribute(key: str, value: AttributeValue): None
+        + get_attribute(key: str): Optional[AttributeValue]
+    }
+
+    class Edge {
+        + id: str
+        + source: Node
+        + target: Node
+        + directed: bool
+        + attributes: Dict[str, Union[int, str, float, date]]
+        + set_attribute(key: str, value: AttributeValue): None
+    }
+
+    class Graph {
+        + directed: bool
+        + nodes: Dict[str, Node]
+        + edges: Dict[str, Edge]
+        + add_node(node: Node): None
+        + add_edge(edge: Edge): None
+        + get_neighbors(node_id: str): List[Node]
+        + create_subgraph(node_ids: Iterable[str]): Graph
+    }
+
+    abstract class Plugin {
+        + {abstract} name(): str
+        + {abstract} identifier(): str
+    }
+
+    abstract class DataSourcePlugin {
+        + {abstract} get_required_parameters(): List[str]
+        + {abstract} load(params: Dict[str, Any]): Graph
+    }
+
+    abstract class VisualizerPlugin {
+        + {abstract} render(graph: Graph): str
+    }
+
+    Plugin <|-- DataSourcePlugin
+    Plugin <|-- VisualizerPlugin
+
+    Graph "1" *-- "0..*" Node : contains >
+    Graph "1" *-- "0..*" Edge : contains >
+    Edge "0..*" --> "1" Node : source
+    Edge "0..*" --> "1" Node : target
+    DataSourcePlugin ..> Graph : creates
+    VisualizerPlugin ..> Graph : renders
+}
+
+package "sok_platform" <<Frame>> {
+    class PlatformService {
+        + data_sources: List[DataSourcePlugin]
+        + visualizers: List[VisualizerPlugin]
+        + current_graph: Optional[Graph]
+        + load_plugins(): None
+        + find_data_source(identifier: str): DataSourcePlugin
+        + find_visualizer(identifier: str): VisualizerPlugin
+        + load_graph(source_id: str, params: dict): Graph
+        + render_graph(visualizer_id: str, graph: Optional[Graph]): str
+    }
+
+    class QueryModule <<utility>> {
+        + {static} parse_condition(text: str): Tuple[str, str, str]
+        + {static} parse_filter(query: str): List[Tuple[str, str, str]]
+        + {static} convert_value(raw_value: str, target_type: type): Any
+        + {static} compare(node_value: Any, comparator: str, value: Any): bool
+        + {static} filter_graph(graph: Graph, query: str): Graph
+        + {static} search_graph(graph: Graph, query: str): Graph
+    }
+
+    class FilterError <<exception>>
+
+    PlatformService "1" o-- "0..*" DataSourcePlugin : manages >
+    PlatformService "1" o-- "0..*" VisualizerPlugin : manages >
+    PlatformService "1" --> "0..1" Graph : current_graph
+    QueryModule ..> Graph : queries / creates subgraph
+    QueryModule ..> FilterError : raises
+}
+
+package "tests" <<Frame>> {
+    class StubDataSource {
+        + name(): str
+        + identifier(): str
+        + get_required_parameters(): List[str]
+        + load(params: Dict[str, Any]): Graph
+    }
+
+    class StubVisualizer {
+        + last_graph: Optional[Graph]
+        + name(): str
+        + identifier(): str
+        + render(graph: Graph): str
+    }
+
+    DataSourcePlugin <|.. StubDataSource
+    VisualizerPlugin <|.. StubVisualizer
+}
+@enduml
