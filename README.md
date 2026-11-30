@@ -5,3 +5,7 @@ Platforma za vizualizaciju grafa sa podrškom za plugin-ove.
 - Luka Hrgović SV69/2024
 - Aleksa Dobrić SV76/2024
 - Uroš Kurjega SV18/2024
+
+# Instalacija i pokretanje testova iz terminala
+
+- install.sh ili install.bat
