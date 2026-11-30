@@ -1,6 +1,6 @@
 from importlib.metadata import entry_points
 from typing import List
-from api.sok_api import DataSourcePlugin, VisualizerPlugin, Graph
+from sok_api import DataSourcePlugin, VisualizerPlugin, Graph
 
 DATASOURCE_GROUP = "sok.datasource"
 VISUALIZER_GROUP = "sok.visualizer"
