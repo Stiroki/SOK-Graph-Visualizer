@@ -91,3 +91,17 @@ def filter_graph(graph: Graph, query: str) -> Graph:
         if passed:
             matching_ids.append(node.id)
     return graph.create_subgraph(matching_ids)
+
+def search_graph(graph: Graph, query: str) -> Graph:
+    normalized_query = query.strip().lower()
+    if normalized_query == "":
+        return graph.create_subgraph(graph.nodes.keys())
+
+    matching_ids = []
+    for node in graph.nodes.values():
+        for key, value in node.attributes.items():
+            if normalized_query in key.lower() or normalized_query in str(value).lower():
+                matching_ids.append(node.id)
+                break
+
+    return graph.create_subgraph(matching_ids)
